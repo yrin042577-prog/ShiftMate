@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#F5F6F2">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Search Jobs"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#173C3A" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Find part-time jobs that fit your schedule."
+        android:textSize="16sp"
+        android:textColor="#173C3A"
+        android:layout_marginTop="12dp" />
+
+    <Button
+        android:id="@+id/btnSearch"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Search Jobs"
+        android:layout_marginTop="24dp"
+        android:backgroundTint="#173C3A"
+        android:textColor="#FFFFFF" />
+
+</LinearLayout>

@@ -1,7 +1,8 @@
 package com.example.shiftmate;
 
 import android.os.Bundle;
-
+import android.widget.Button;
+import android.content.Intent;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -20,5 +21,29 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        Button searchButton = findViewById(R.id.btnSearch);
+        searchButton.setOnClickListener(v ->{
+            Intent intent = new Intent(MainActivity.this, SearchActivity.class);
+            startActivity(intent);
+        });
+
+        Button savedButton = findViewById(R.id.btnSavedJobs);
+        savedButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, SavedJobsActivity.class);
+            startActivity(intent);
+        });
+        Button applicationsButton = findViewById(R.id.btnApplications);
+        applicationsButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MyApplicationsActivity.class);
+            startActivity(intent);
+        });
+
+        Button profileButton = findViewById(R.id.btnProfile);
+        profileButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
+            startActivity(intent);
+        });
+
     }
 }
