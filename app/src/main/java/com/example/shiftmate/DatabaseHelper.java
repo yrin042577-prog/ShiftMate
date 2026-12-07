@@ -1,0 +1,129 @@
+package com.example.shiftmate;
+
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.content.ContentValues;
+import android.database.Cursor;
+
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "shiftmate.db";
+    private static final int DATABASE_VERSION = 1;
+
+    public DatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onConfigure(SQLiteDatabase db) {
+        super.onConfigure(db);
+        db.setForeignKeyConstraintsEnabled(true);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL(
+                "CREATE TABLE jobs (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "title TEXT NOT NULL, " +
+                        "employer TEXT NOT NULL, " +
+                        "hourly_rate REAL NOT NULL DEFAULT 0, " +
+                        "location TEXT NOT NULL, " +
+                        "employment_type TEXT NOT NULL, " +
+                        "working_days TEXT NOT NULL, " +
+                        "shift_time TEXT NOT NULL, " +
+                        "description TEXT NOT NULL DEFAULT ''" +
+                        ")"
+        );
+
+        db.execSQL(
+                "CREATE TABLE saved_jobs (" +
+                        "job_id INTEGER PRIMARY KEY, " +
+                        "saved_at TEXT NOT NULL, " +
+                        "FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE CASCADE" +
+                        ")"
+        );
+
+        db.execSQL(
+                "CREATE TABLE applications (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "job_id INTEGER NOT NULL, " +
+                        "applied_at TEXT NOT NULL, " +
+                        "status TEXT NOT NULL DEFAULT 'Pending', " +
+                        "FOREIGN KEY(job_id) REFERENCES jobs(id) ON DELETE CASCADE" +
+                        ")"
+        );
+
+        db.execSQL(
+                "CREATE TABLE availability (" +
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                        "day_of_week INTEGER NOT NULL, " +
+                        "time_period TEXT NOT NULL, " +
+                        "is_available INTEGER NOT NULL DEFAULT 0, " +
+                        "UNIQUE(day_of_week, time_period)" +
+                        ")"
+        );
+    }
+    public long insertJob(
+            String title,
+            String employer,
+            double hourlyRate,
+            String location,
+            String employmentType,
+            String workingDays,
+            String shiftTime,
+            String description
+    ) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("title", title);
+        values.put("employer", employer);
+        values.put("hourly_rate", hourlyRate);
+        values.put("location", location);
+        values.put("employment_type", employmentType);
+        values.put("working_days", workingDays);
+        values.put("shift_time", shiftTime);
+        values.put("description", description);
+
+        return db.insert("jobs", null, values);
+    }
+    public Cursor getAllJobs() {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.query(
+                "jobs",
+                new String[]{"id", "title", "employer", "hourly_rate"},
+                null,
+                null,
+                null,
+                null,
+                "id ASC"
+        );
+    }
+    public int updateJobHourlyRate(long jobId, double hourlyRate) {
+        ContentValues values = new ContentValues();
+        values.put("hourly_rate", hourlyRate);
+
+        SQLiteDatabase db = getWritableDatabase();
+        return db.update(
+                "jobs",
+                values,
+                "id = ?",
+                new String[]{String.valueOf(jobId)}
+        );
+    }
+    public int deleteJob(long jobId) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.delete(
+                "jobs",
+                "id = ?",
+                new String[]{String.valueOf(jobId)}
+        );
+    }
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // Add database migrations here before increasing DATABASE_VERSION.
+    }
+}
