@@ -8,7 +8,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import android.widget.Toast;
-
+import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
@@ -32,6 +32,8 @@ public class SavedJobsActivity extends AppCompatActivity {
                 while (cursor.moveToNext()) {
                     long jobId = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
                     savedJobIds.add(jobId);
+                    savedJobIds.add(cursor.getLong(
+                            cursor.getColumnIndexOrThrow("id")));
                     String title = cursor.getString(
                             cursor.getColumnIndexOrThrow("title")
                     );
@@ -64,6 +66,14 @@ public class SavedJobsActivity extends AppCompatActivity {
                     jobItems
             );
             savedJobsList.setAdapter(adapter);
+            savedJobsList.setOnItemClickListener((parent, view, position, rowId) -> {
+                Intent intent = new Intent(
+                        SavedJobsActivity.this,
+                        JobDetailsActivity.class
+                );
+                intent.putExtra("job_id", savedJobIds.get(position));
+                startActivity(intent);
+            });
             savedJobsList.setOnItemLongClickListener((parent, view, position, rowId) -> {
                 long selectedJobId = savedJobIds.get(position);
 
