@@ -28,6 +28,8 @@ public class SearchActivity extends AppCompatActivity {
 
     private FusedLocationProviderClient fusedLocationClient;
     private TextView currentLocationView;
+    private ListView jobsList;
+    private final ArrayList<Long> jobIds = new ArrayList<>();
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
 
     @Override
@@ -37,6 +39,7 @@ public class SearchActivity extends AppCompatActivity {
         setContentView(R.layout.activity_search);
 
         currentLocationView = findViewById(R.id.tvCurrentLocation);
+        jobsList = findViewById(R.id.listJobs);
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         locationPermissionLauncher = registerForActivityResult(
@@ -59,41 +62,6 @@ public class SearchActivity extends AppCompatActivity {
         Button locationButton = findViewById(R.id.btnUseLocation);
         locationButton.setOnClickListener(v -> requestLocationPermission());
 
-        ListView jobsList = findViewById(R.id.listJobs);
-        ArrayList<String> jobLabels = new ArrayList<>();
-        ArrayList<Long> jobIds = new ArrayList<>();
-
-        DatabaseHelper databaseHelper = new DatabaseHelper(this);
-
-        try {
-            try (Cursor cursor = databaseHelper.getAllJobs()) {
-                while (cursor.moveToNext()) {
-                    long jobId = cursor.getLong(
-                            cursor.getColumnIndexOrThrow("id"));
-                    String title = cursor.getString(
-                            cursor.getColumnIndexOrThrow("title"));
-                    String employer = cursor.getString(
-                            cursor.getColumnIndexOrThrow("employer"));
-                    double hourlyRate = cursor.getDouble(
-                            cursor.getColumnIndexOrThrow("hourly_rate"));
-
-                    jobIds.add(jobId);
-                    jobLabels.add(
-                            title + " - " + employer + " | RM" + hourlyRate + "/hour"
-                    );
-                }
-            }
-        } finally {
-            databaseHelper.close();
-        }
-
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_list_item_1,
-                jobLabels
-        );
-        jobsList.setAdapter(adapter);
-
         jobsList.setOnItemClickListener((parent, view, position, rowId) -> {
             Intent intent = new Intent(
                     SearchActivity.this,
@@ -102,6 +70,8 @@ public class SearchActivity extends AppCompatActivity {
             intent.putExtra("job_id", jobIds.get(position));
             startActivity(intent);
         });
+
+        loadJobs(null, null);
     }
 
     private void requestLocationPermission() {
@@ -136,6 +106,7 @@ public class SearchActivity extends AppCompatActivity {
             currentLocationView.setText("Location permission is required.");
             return;
         }
+
         fusedLocationClient.getCurrentLocation(
                 Priority.PRIORITY_BALANCED_POWER_ACCURACY,
                 null
@@ -152,7 +123,74 @@ public class SearchActivity extends AppCompatActivity {
                     location.getLatitude(),
                     location.getLongitude()
             ));
+
+            loadJobs(location.getLatitude(), location.getLongitude());
         }).addOnFailureListener(this, error ->
                 currentLocationView.setText("Could not get location."));
+    }
+
+    private void loadJobs(Double currentLatitude, Double currentLongitude) {
+        ArrayList<String> jobLabels = new ArrayList<>();
+        jobIds.clear();
+
+        DatabaseHelper databaseHelper = new DatabaseHelper(this);
+
+        try {
+            try (Cursor cursor = databaseHelper.getAllJobs()) {
+                while (cursor.moveToNext()) {
+                    long jobId = cursor.getLong(
+                            cursor.getColumnIndexOrThrow("id"));
+                    String title = cursor.getString(
+                            cursor.getColumnIndexOrThrow("title"));
+                    String employer = cursor.getString(
+                            cursor.getColumnIndexOrThrow("employer"));
+                    double hourlyRate = cursor.getDouble(
+                            cursor.getColumnIndexOrThrow("hourly_rate"));
+
+                    String distanceLabel = "";
+                    int latitudeColumn = cursor.getColumnIndexOrThrow("latitude");
+                    int longitudeColumn = cursor.getColumnIndexOrThrow("longitude");
+
+                    if (currentLatitude != null
+                            && currentLongitude != null
+                            && !cursor.isNull(latitudeColumn)
+                            && !cursor.isNull(longitudeColumn)) {
+                        double jobLatitude = cursor.getDouble(latitudeColumn);
+                        double jobLongitude = cursor.getDouble(longitudeColumn);
+                        float[] distanceResults = new float[1];
+
+                        Location.distanceBetween(
+                                currentLatitude,
+                                currentLongitude,
+                                jobLatitude,
+                                jobLongitude,
+                                distanceResults
+                        );
+
+                        distanceLabel = String.format(
+                                Locale.getDefault(),
+                                " | %.1f km away",
+                                distanceResults[0] / 1000f
+                        );
+                    }
+
+                    jobIds.add(jobId);
+                    jobLabels.add(
+                            title + " - " + employer
+                                    + " | RM" + hourlyRate + "/hour"
+                                    + distanceLabel
+                    );
+                }
+            }
+        } finally {
+            databaseHelper.close();
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_list_item_1,
+                jobLabels
+        );
+        jobsList.setAdapter(adapter);
     }
 }

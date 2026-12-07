@@ -9,7 +9,7 @@ import android.database.Cursor;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "shiftmate.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -30,6 +30,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "employer TEXT NOT NULL, " +
                         "hourly_rate REAL NOT NULL DEFAULT 0, " +
                         "location TEXT NOT NULL, " +
+                        "latitude REAL, " +
+                        "longitude REAL, " +
                         "employment_type TEXT NOT NULL, " +
                         "working_days TEXT NOT NULL, " +
                         "shift_time TEXT NOT NULL, " +
@@ -94,7 +96,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return db.query(
                 "jobs",
-                new String[]{"id", "title", "employer", "hourly_rate"},
+                new String[]{"id", "title", "employer", "hourly_rate","latitude", "longitude"},
                 null,
                 null,
                 null,
@@ -105,6 +107,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public int updateJobHourlyRate(long jobId, double hourlyRate) {
         ContentValues values = new ContentValues();
         values.put("hourly_rate", hourlyRate);
+
+        SQLiteDatabase db = getWritableDatabase();
+        return db.update(
+                "jobs",
+                values,
+                "id = ?",
+                new String[]{String.valueOf(jobId)}
+        );
+    }
+    public int updateJobCoordinates(long jobId, double latitude, double longitude) {
+        ContentValues values = new ContentValues();
+        values.put("latitude", latitude);
+        values.put("longitude", longitude);
 
         SQLiteDatabase db = getWritableDatabase();
         return db.update(
@@ -273,6 +288,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Add database migrations here before increasing DATABASE_VERSION.
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE jobs ADD COLUMN latitude REAL");
+            db.execSQL("ALTER TABLE jobs ADD COLUMN longitude REAL");
+        }
     }
 }
