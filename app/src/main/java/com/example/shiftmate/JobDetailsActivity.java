@@ -34,6 +34,7 @@ public class JobDetailsActivity extends AppCompatActivity {
         TextView timeView = findViewById(R.id.tvShiftTime);
         TextView descriptionView = findViewById(R.id.tvDescription);
         Button saveButton = findViewById(R.id.btnSaveJob);
+        Button applyButton = findViewById(R.id.btnApplyNow);
 
         DatabaseHelper databaseHelper = new DatabaseHelper(this);
 
@@ -72,6 +73,27 @@ public class JobDetailsActivity extends AppCompatActivity {
                         Toast.LENGTH_SHORT).show();
             } else {
                 Toast.makeText(this, "Job saved.", Toast.LENGTH_SHORT).show();
+            }
+        });
+        applyButton.setOnClickListener(v -> {
+            DatabaseHelper applicationHelper = new DatabaseHelper(this);
+            long applicationId;
+
+            try {
+                applicationId = applicationHelper.applyForJob(jobId);
+            } finally {
+                applicationHelper.close();
+            }
+
+            if (applicationId == -1) {
+                Toast.makeText(this,
+                        "Application could not be saved.",
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this,
+                        "Application submitted.",
+                        Toast.LENGTH_SHORT).show();
+                applyButton.setEnabled(false);
             }
         });
     }

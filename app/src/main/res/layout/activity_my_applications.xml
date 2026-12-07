@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
     android:padding="24dp"
     android:background="#F5F6F2">
 
@@ -17,11 +16,20 @@
         android:textColor="#173C3A" />
 
     <TextView
+        android:id="@+id/tvEmptyApplications"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Your application status will appear here."
+        android:layout_marginTop="24dp"
+        android:text="No applications yet."
         android:textSize="16sp"
-        android:textColor="#666666"
-        android:layout_marginTop="12dp" />
+        android:textColor="#666666" />
+
+    <ListView
+        android:id="@+id/listApplications"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:visibility="gone" />
 
 </LinearLayout>

@@ -173,6 +173,52 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 null
         );
     }
+    public long applyForJob(long jobId) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("job_id", jobId);
+        values.put("applied_at", String.valueOf(System.currentTimeMillis()));
+        values.put("status", "Pending");
+
+        return db.insert("applications", null, values);
+    }
+
+    public Cursor getApplications() {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.rawQuery(
+                "SELECT applications.id AS application_id, " +
+                        "applications.job_id AS job_id, " +
+                        "jobs.title AS title, " +
+                        "jobs.employer AS employer, " +
+                        "applications.applied_at AS applied_at, " +
+                        "applications.status AS status " +
+                        "FROM applications " +
+                        "INNER JOIN jobs ON jobs.id = applications.job_id " +
+                        "ORDER BY applications.applied_at DESC",
+                null
+        );
+    }
+
+    public int updateApplicationStatus(long applicationId, String status) {
+        if (!"Pending".equals(status)
+                && !"Confirmed".equals(status)
+                && !"Completed".equals(status)) {
+            throw new IllegalArgumentException("Invalid application status: " + status);
+        }
+
+        ContentValues values = new ContentValues();
+        values.put("status", status);
+
+        SQLiteDatabase db = getWritableDatabase();
+        return db.update(
+                "applications",
+                values,
+                "id = ?",
+                new String[]{String.valueOf(applicationId)}
+        );
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Add database migrations here before increasing DATABASE_VERSION.
