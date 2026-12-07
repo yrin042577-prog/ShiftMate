@@ -219,6 +219,58 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(applicationId)}
         );
     }
+    public long setAvailability(
+            int dayOfWeek,
+            String timePeriod,
+            boolean isAvailable
+    ) {
+        if (dayOfWeek < 1 || dayOfWeek > 7) {
+            throw new IllegalArgumentException("dayOfWeek must be 1-7");
+        }
+
+        if (!"Morning".equals(timePeriod)
+                && !"Afternoon".equals(timePeriod)
+                && !"Evening".equals(timePeriod)) {
+            throw new IllegalArgumentException("Invalid time period: " + timePeriod);
+        }
+
+        ContentValues values = new ContentValues();
+        values.put("day_of_week", dayOfWeek);
+        values.put("time_period", timePeriod);
+        values.put("is_available", isAvailable ? 1 : 0);
+
+        SQLiteDatabase db = getWritableDatabase();
+        return db.insertWithOnConflict(
+                "availability",
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_REPLACE
+        );
+    }
+
+    public Cursor getAvailability() {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.query(
+                "availability",
+                new String[]{"day_of_week", "time_period", "is_available"},
+                null,
+                null,
+                null,
+                null,
+                "day_of_week ASC, time_period ASC"
+        );
+    }
+
+    public int deleteAvailability(int dayOfWeek, String timePeriod) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        return db.delete(
+                "availability",
+                "day_of_week = ? AND time_period = ?",
+                new String[]{String.valueOf(dayOfWeek), timePeriod}
+        );
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Add database migrations here before increasing DATABASE_VERSION.
