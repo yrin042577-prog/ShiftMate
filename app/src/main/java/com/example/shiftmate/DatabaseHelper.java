@@ -122,6 +122,57 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(jobId)}
         );
     }
+    public long saveJob(long jobId) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("job_id", jobId);
+        values.put("saved_at", String.valueOf(System.currentTimeMillis()));
+
+        return db.insertWithOnConflict(
+                "saved_jobs",
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_IGNORE
+        );
+    }
+
+    public int removeSavedJob(long jobId) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        return db.delete(
+                "saved_jobs",
+                "job_id = ?",
+                new String[]{String.valueOf(jobId)}
+        );
+    }
+
+    public Cursor getSavedJobs() {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.rawQuery(
+                "SELECT jobs.id, jobs.title, jobs.employer, " +
+                        "jobs.hourly_rate, jobs.location, " +
+                        "jobs.working_days, jobs.shift_time, saved_jobs.saved_at " +
+                        "FROM saved_jobs " +
+                        "INNER JOIN jobs ON jobs.id = saved_jobs.job_id " +
+                        "ORDER BY saved_jobs.saved_at DESC",
+                null
+        );
+    }
+    public Cursor getJobById(long jobId) {
+        SQLiteDatabase db = getReadableDatabase();
+
+        return db.query(
+                "jobs",
+                null,
+                "id = ?",
+                new String[]{String.valueOf(jobId)},
+                null,
+                null,
+                null
+        );
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Add database migrations here before increasing DATABASE_VERSION.

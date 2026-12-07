@@ -24,20 +24,20 @@
         android:layout_marginTop="12dp" />
 
     <TextView
+        android:id="@+id/tvEmptySavedJobs"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="No saved jobs yet."
         android:textSize="14sp"
         android:textColor="#666666"
         android:layout_marginTop="32dp" />
+    <ListView
+        android:id="@+id/listSavedJobs"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnSavedJobs"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Saved Jobs"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="#173C3A"
-        android:textColor="#FFFFFF" />
+
 
 </LinearLayout>

@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
     android:padding="24dp"
     android:background="#F5F6F2">
 
@@ -16,21 +15,11 @@
         android:textStyle="bold"
         android:textColor="#173C3A" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Find part-time jobs that fit your schedule."
-        android:textSize="16sp"
-        android:textColor="#173C3A"
-        android:layout_marginTop="12dp" />
-
-    <Button
-        android:id="@+id/btnSearch"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Search Jobs"
-        android:layout_marginTop="24dp"
-        android:backgroundTint="#173C3A"
-        android:textColor="#FFFFFF" />
+    <ListView
+        android:id="@+id/listJobs"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp" />
 
 </LinearLayout>
