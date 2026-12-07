@@ -96,7 +96,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         return db.query(
                 "jobs",
-                new String[]{"id", "title", "employer", "hourly_rate","latitude", "longitude"},
+                new String[]{"id","title","employer","hourly_rate","latitude",
+                        "longitude","working_days","shift_time"},
                 null,
                 null,
                 null,
